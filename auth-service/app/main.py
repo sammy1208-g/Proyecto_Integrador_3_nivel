@@ -163,3 +163,25 @@ def ver_auditoria(admin=Depends(solo_administrador)):
     with db.conexion() as con:
         filas = con.execute("SELECT fecha, evento, correo, detalle FROM auditoria ORDER BY id DESC LIMIT 50").fetchall()
     return [dict(f) for f in filas]
+
+
+# ---------- Fase 4: endpoints que usa el servidor Go ----------
+
+@app.get("/auth/existe/{correo}")
+def existe_usuario(correo: str, usuario=Depends(usuario_actual)):
+    """El servidor Go pregunta si el destinatario existe y está activo (RF-SW-02.1). Solo con sesión válida."""
+    with db.conexion() as con:
+        fila = con.execute("SELECT activo FROM usuarios WHERE correo = ?", (correo.strip().lower(),)).fetchone()
+    return {"existe": bool(fila and fila["activo"])}
+
+
+@app.post("/auth/desactivar/{usuario_id}")
+def desactivar_usuario(usuario_id: int, admin=Depends(solo_administrador)):
+    """Solo el administrador desactiva usuarios (RF-SW-02.9). Su token deja de servir en la siguiente validación."""
+    with db.conexion() as con:
+        fila = con.execute("SELECT correo FROM usuarios WHERE id = ?", (usuario_id,)).fetchone()
+        if fila is None:
+            raise HTTPException(status_code=404, detail="El usuario no existe.")
+        con.execute("UPDATE usuarios SET activo = 0 WHERE id = ?", (usuario_id,))
+        auditar(con, "USUARIO_DESACTIVADO", fila["correo"], f"Desactivado por {admin['correo']}")
+    return {"mensaje": "Usuario desactivado.", "correo": fila["correo"]}
