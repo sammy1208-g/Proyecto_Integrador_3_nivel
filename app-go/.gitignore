@@ -1,0 +1,7 @@
+.env
+certs/
+*.db
+metricas.csv
+*.exe
+/servidor
+/cliente
