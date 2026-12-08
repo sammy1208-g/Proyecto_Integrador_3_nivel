@@ -8,7 +8,7 @@ Plataforma empresarial distribuida para una empresa de soluciones tecnológicas 
 Aplicación cliente-servidor en Go (carpeta `app-go`), integrada con FastAPI por HTTPS.
 
 - [Documento Fase 4 - POO](docs/Fase4_POO_Grupo6.pdf)
-- [Diagrama de clases actualizado (Fase 4)](docs/Diagrama_UML_actualizado_F4.drawio.png)
+- [Diagrama de clases actualizado (Fase 4)](docs/Diagrama_UML_actualizado_Fase4.drawio.png)
 - [Arquitectura cliente-servidor actualizada](docs/Arquitectura_cliente-servidor_ACTUALIZADO.drawio.png)
 - [Diagrama de secuencia de autenticación actualizado](docs/Diagrama_secuencia_de_autenticacion_ACTUALIZADO.drawio.png)
 
