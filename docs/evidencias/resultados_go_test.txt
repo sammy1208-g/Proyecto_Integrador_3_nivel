@@ -1,0 +1,85 @@
+﻿=== RUN   TestCP31_EstructuraModular
+--- PASS: TestCP31_EstructuraModular (0.00s)
+PASS
+ok  	correo	1.142s
+?   	correo/cmd/cliente	[no test files]
+?   	correo/cmd/servidor	[no test files]
+?   	correo/internal/autenticacion	[no test files]
+=== RUN   TestCP04_CamposVaciosNoEnviaPeticion
+--- PASS: TestCP04_CamposVaciosNoEnviaPeticion (0.00s)
+=== RUN   TestCP24_ServidorApagado
+--- PASS: TestCP24_ServidorApagado (0.00s)
+=== RUN   TestErrorDelServidorSeMuestraSinCerrar
+--- PASS: TestErrorDelServidorSeMuestraSinCerrar (0.00s)
+PASS
+ok  	correo/internal/cliente	2.455s
+?   	correo/internal/metricas	[no test files]
+?   	correo/internal/modelo	[no test files]
+=== RUN   TestRepositorioSQLite
+--- PASS: TestRepositorioSQLite (0.12s)
+PASS
+ok  	correo/internal/repositorio	2.510s
+=== RUN   TestCP01_LoginValido
+--- PASS: TestCP01_LoginValido (0.04s)
+=== RUN   TestCP02_LoginClaveIncorrecta
+--- PASS: TestCP02_LoginClaveIncorrecta (0.00s)
+=== RUN   TestCP03_LoginUsuarioDesactivado
+--- PASS: TestCP03_LoginUsuarioDesactivado (0.00s)
+=== RUN   TestCP05_LoginConFastAPIApagado
+--- PASS: TestCP05_LoginConFastAPIApagado (0.00s)
+=== RUN   TestCP06_EnviarYRecibir
+--- PASS: TestCP06_EnviarYRecibir (0.00s)
+=== RUN   TestCP07_DestinatarioInexistente
+--- PASS: TestCP07_DestinatarioInexistente (0.00s)
+=== RUN   TestCP08_DatosIncorrectos
+--- PASS: TestCP08_DatosIncorrectos (0.00s)
+=== RUN   TestCP09_BandejaOrdenada
+--- PASS: TestCP09_BandejaOrdenada (0.02s)
+=== RUN   TestCP10_BandejaVacia
+--- PASS: TestCP10_BandejaVacia (0.00s)
+=== RUN   TestCP11_EnviadosSoloPropios
+--- PASS: TestCP11_EnviadosSoloPropios (0.01s)
+=== RUN   TestCP12_LeerPropio
+--- PASS: TestCP12_LeerPropio (0.01s)
+=== RUN   TestCP13_LeerAjenoOInexistente
+--- PASS: TestCP13_LeerAjenoOInexistente (0.00s)
+=== RUN   TestCP14_EliminarPropio
+--- PASS: TestCP14_EliminarPropio (0.00s)
+=== RUN   TestCP15_EliminarAjenoOInexistente
+--- PASS: TestCP15_EliminarAjenoOInexistente (0.00s)
+=== RUN   TestCP16_CerrarSesion
+--- PASS: TestCP16_CerrarSesion (0.00s)
+=== RUN   TestCP17_SinToken
+--- PASS: TestCP17_SinToken (0.00s)
+=== RUN   TestCP18_SesionVencida
+--- PASS: TestCP18_SesionVencida (0.00s)
+=== RUN   TestCP19_CP20_RegistrarUsuario
+--- PASS: TestCP19_CP20_RegistrarUsuario (0.00s)
+=== RUN   TestCP21_EmpleadoNoPuedeAdministrar
+--- PASS: TestCP21_EmpleadoNoPuedeAdministrar (0.00s)
+=== RUN   TestCP22_DesactivarCierraSesion
+--- PASS: TestCP22_DesactivarCierraSesion (0.00s)
+=== RUN   TestCP23_DesactivarInexistente
+--- PASS: TestCP23_DesactivarInexistente (0.00s)
+=== RUN   TestCP29_NueveOperacionesSinToken
+    servidor_test.go:286: CP-29: 9 de 9 operaciones respondieron 401
+--- PASS: TestCP29_NueveOperacionesSinToken (0.00s)
+=== RUN   TestCP30_SinContrasenasEnTextoPlano
+    servidor_test.go:313: CP-30: 0 contraseñas encontradas en mensajes y CSV
+--- PASS: TestCP30_SinContrasenasEnTextoPlano (0.02s)
+=== RUN   TestCP27_CP34_MetricasPorOperacion
+    servidor_test.go:332: RNF-01 enviar    p95 = 1.0563ms (umbral 2 s)
+    servidor_test.go:332: RNF-01 bandeja   p95 = 551.2µs (umbral 2 s)
+    servidor_test.go:332: RNF-01 enviados  p95 = 557.9µs (umbral 2 s)
+    servidor_test.go:332: RNF-01 leer      p95 = 558.6µs (umbral 2 s)
+    servidor_test.go:354: RNF-07 enviar: 31 filas en el CSV
+    servidor_test.go:354: RNF-07 bandeja: 30 filas en el CSV
+    servidor_test.go:354: RNF-07 enviados: 30 filas en el CSV
+    servidor_test.go:354: RNF-07 leer: 30 filas en el CSV
+--- PASS: TestCP27_CP34_MetricasPorOperacion (0.06s)
+=== RUN   TestCP26_FlujoCompleto
+--- PASS: TestCP26_FlujoCompleto (0.01s)
+PASS
+ok  	correo/internal/servidor	2.437s
+?   	correo/scripts/carga	[no test files]
+?   	correo/scripts/gencert	[no test files]
