@@ -105,8 +105,12 @@ func (c *ClienteCorreo) hacer(metodo, ruta string, cuerpo, destino any) error {
 		e.Error = "el servidor respondió con el código " + strconv.Itoa(resp.StatusCode)
 	}
 	if resp.StatusCode == http.StatusUnauthorized && c.EstaAutenticado() {
-		c.sesion = modelo.Sesion{} // la sesión venció o se cerró: se descarta
-		e.Error += " Inicie sesión de nuevo."
+		// la sesión venció o se cerró: se descarta
+		c.sesion = modelo.Sesion{}
+		// el servidor ya puede traer la instrucción; no se repite
+		if !strings.Contains(e.Error, "Inicie sesión de nuevo") {
+			e.Error += " Inicie sesión de nuevo."
+		}
 	}
 	return &ErrorServidor{Estado: resp.StatusCode, Mensaje: e.Error}
 }
