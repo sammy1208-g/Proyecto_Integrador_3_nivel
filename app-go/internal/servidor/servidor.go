@@ -54,16 +54,16 @@ func (s *ServidorCorreo) validarCampos(destinatario, asunto, contenido string) e
 		return invalido("el destinatario debe ser un correo válido")
 	}
 	if strings.TrimSpace(asunto) == "" {
-		return invalido("el asunto no puede estar vacío")
+		return invalido("el asunto no puede estar vacío. Escriba un asunto e intente de nuevo")
 	}
 	if utf8.RuneCountInString(asunto) > modelo.MaxAsunto {
-		return invalido("el asunto no puede pasar de %d caracteres", modelo.MaxAsunto)
+		return invalido("el asunto no puede pasar de %d caracteres. Acórtelo e intente de nuevo", modelo.MaxAsunto)
 	}
 	if strings.TrimSpace(contenido) == "" {
-		return invalido("el contenido no puede estar vacío")
+		return invalido("el contenido no puede estar vacío. Escriba el mensaje e intente de nuevo")
 	}
 	if utf8.RuneCountInString(contenido) > modelo.MaxContenido {
-		return invalido("el contenido no puede pasar de %d caracteres", modelo.MaxContenido)
+		return invalido("el contenido no puede pasar de %d caracteres. Acórtelo e intente de nuevo", modelo.MaxContenido)
 	}
 	return nil
 }
@@ -90,7 +90,7 @@ func (s *ServidorCorreo) EnviarMensaje(ctx context.Context, se modelo.Sesion, de
 		return modelo.Mensaje{}, err
 	}
 	if !existe {
-		return modelo.Mensaje{}, fmt.Errorf("%w: el destinatario %s no está registrado", modelo.ErrNoEncontrado, destinatario)
+		return modelo.Mensaje{}, fmt.Errorf("%w: el destinatario %s no está registrado. Revise que el correo esté bien escrito", modelo.ErrNoEncontrado, destinatario)
 	}
 	m := modelo.Mensaje{
 		Remitente:    se.Usuario.Correo,
