@@ -198,9 +198,9 @@ Este proyecto usa la licencia MIT. Ver el archivo `LICENSE`.
 
 ## Autores
 
-- Samantha Chamorro: Coordinación y Documentación (APOYO: Samantha Chamorro)
-- Jeniffer Condor: Infraestructura y seguridad (APOYO: Luis Quisnancela)
-- Luis Quisnancela: Desarrollo de la aplicación (APOYO: Jeniffer Condor)
+- Samantha Chamorro: Coordinación y Documentación (APOYO: Jeniffer Condor)
+- Luis Quisnancela: Infraestructura y seguridad (APOYO: Samantha Chamorro)
+- Jeniffer Condor: Desarrollo de la aplicación (APOYO: Luis Quisnancela)
 
 ### Qué hizo cada una en la Fase 4
 
