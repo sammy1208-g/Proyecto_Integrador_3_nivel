@@ -3,10 +3,23 @@
 Plataforma empresarial distribuida para una empresa de soluciones tecnológicas con dos sedes. Este repositorio contiene el componente de aplicación: un sistema de gestión de correos internos con arquitectura cliente-servidor en Go, que se integra con un servicio de autenticación en FastAPI.
 
 ## Estado del proyecto
-## Fase 3: Diseño 
+
+### Fase 4: Programación de la Aplicación
+Aplicación cliente-servidor en Go (carpeta `app-go`), integrada con FastAPI por HTTPS.
+
+- [Documento Fase 4 - POO](docs/Fase4_POO_Grupo6.pdf)
+- [Diagrama de clases actualizado (Fase 4)](docs/Diagrama_UML_actualizado_F4.drawio.png)
+- [Arquitectura cliente-servidor actualizada](docs/Arquitectura_cliente-servidor_ACTUALIZADO.drawio.png)
+- [Diagrama de secuencia de autenticación actualizado](docs/Diagrama_secuencia_de_autenticacion_ACTUALIZADO.drawio.png)
+
+El resto de este README explica cómo instalar y ejecutar la aplicación.
+
+### Fase 3: Diseño
 Documento del diseño preliminar del sistema de gestión de correos internos:
-- [Documento Fase 3- POO](docs/Fase3_POO_Grupo6.pdf)
-## Fase 2: Análisis y requisitos
+
+- [Documento Fase 3 - POO](docs/Fase3_POO_Grupo6.pdf)
+
+### Fase 2: Análisis y requisitos
 Documento de análisis y requisitos de la aplicación de gestión de correos internos:
 
 - [Documento Fase 2 - POO](docs/Fase2_POO_Grupo6.pdf)
@@ -16,39 +29,181 @@ El documento incluye el objetivo de la aplicación, los actores, el alcance, la 
 Diagramas:
 
 - [Diagrama de casos de uso](docs/Diagrama_de_casos_de_uso.jpeg)
-- [Diagrama de clases actualizado](docs/Diagrama_Clases_Fase2..drawio.png)
-  
-## Fase 1: Contexto, planificación y organización.
-Documento de Contextualización, planificacion y organziación de gestión de correos internos:
-- [Documento de la Fase 1- POO](docs/Proyecto_Integrador_POO_Fase_1.pdf)
+- [Diagrama de clases actualizado](docs/Diagrama_Clases_Fase2.drawio.png)
 
- Diagrama:  
+### Fase 1: Contexto, planificación y organización
+Documento de contextualización, planificación y organización de la gestión de correos internos:
+
+- [Documento de la Fase 1 - POO](docs/Proyecto_Integrador_POO_Fase_1.pdf)
+
+Diagrama:
+
 - [Diagrama UML INICIAL](docs/DIAGRAMA_UML_INICIAL.jpeg)
 
+Video fase 1:
+
+- https://youtu.be/SZ02d5b7oJc
+
 ## Sistema seleccionado
-Gestión de correos internos: mensajería entre usuarios registrados, con bandeja de entrada, enviados, lectura y eliminación de mensajes.
+Gestión de correos internos: mensajería entre usuarios registrados, con bandeja de entrada, enviados, lectura y eliminación de mensajes, e inicio de sesión con el servicio FastAPI. El administrador registra y desactiva usuarios.
 
-## Estructura de carpetas (prevista)
-- app-go/: aplicación cliente-servidor en Go
-- auth-service/: servicio de autenticación (FastAPI)
-- network/: configuración e información de red
-- research/: instrumentos, datos y análisis estadístico
-- docs/: documentos del proyecto
+## Descripción y arquitectura
 
-## Requisitos e instalación
-Se agregarán cuando exista el código de la aplicación.
+```
+Cliente de consola (Go) --HTTPS/JSON--> Servidor Go --HTTPS/JSON--> FastAPI (autenticación)
+                                            |
+                                         SQLite (mensajes)
+```
+
+- **Cliente** (`app-go/cmd/cliente`): menús en consola. Guarda el token de sesión solo en memoria.
+- **Servidor** (`app-go/cmd/servidor`): valida los datos, ejecuta las operaciones de correo y guarda los mensajes en SQLite.
+- **FastAPI** (`auth-service`): inicia sesión y emite el token (JWT). La aplicación Go no guarda contraseñas: solo las reenvía a FastAPI por HTTPS.
+- Cada operación protegida del servidor valida el token con FastAPI. Sin token, vencido, cerrado o de un usuario desactivado, responde 401.
+
+## Requisitos
+
+- Go 1.26 o superior (lo pide el driver de SQLite; si tiene una versión menor, Go la descarga sola y necesita internet la primera vez).
+- Python 3.11 o superior (solo para el servicio FastAPI).
+- Dos equipos en la misma red para la prueba de ejecución distribuida (sirve también un solo equipo con 127.0.0.1).
+
+## Instalación y ejecución
+
+Los comandos son para Windows (PowerShell). Se ejecutan en el orden indicado, cada programa en su propia ventana.
+
+### 1. Certificado HTTPS de pruebas (una sola vez, en el equipo del servidor)
+
+```powershell
+cd app-go
+go run ./scripts/gencert -ips 127.0.0.1,IP_DEL_SERVIDOR -out certs
+```
+
+Copiamos `certs\cert.pem` (solo el certificado, nunca `key.pem`) al equipo del cliente, dentro de su carpeta `app-go\certs`.
+
+### 2. Servicio FastAPI
+
+```powershell
+cd auth-service
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:AUTH_SECRET = "una-frase-secreta-de-mas-de-32-caracteres"
+.\.venv\Scripts\python.exe crear_admin.py
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8443 --ssl-keyfile ..\app-go\certs\key.pem --ssl-certfile ..\app-go\certs\cert.pem
+```
+
+`crear_admin.py` crea el administrador; la contraseña se escribe por teclado y no queda en el código.
+
+### 3. Servidor Go
+
+```powershell
+cd app-go
+go build ./...
+$env:SERVIDOR_DIR  = "0.0.0.0:8080"
+$env:AUTH_URL      = "https://IP_DE_FASTAPI:8443"
+$env:AUTH_CA_CERT  = "certs\cert.pem"
+$env:SERVIDOR_CERT = "certs\cert.pem"
+$env:SERVIDOR_KEY  = "certs\key.pem"
+go run ./cmd/servidor
+```
+
+### 4. Cliente Go
+
+```powershell
+cd app-go
+$env:SERVIDOR_URL     = "https://IP_DEL_SERVIDOR:8080"
+$env:SERVIDOR_CA_CERT = "certs\cert.pem"
+go run ./cmd/cliente
+```
+
+Menú del cliente: 1 Bandeja, 2 Nuevo mensaje, 3 Enviados, 4 Leer, 5 Eliminar, 6 Cerrar sesión. Para el administrador también: 7 Registrar usuario, 8 Desactivar usuario.
+
+## Variables de entorno
+
+Las direcciones no están en el código. En `app-go/.env.example` hay un ejemplo con todos los valores. Go no lee ese archivo por sí solo: los valores se ponen en la ventana con `$env:NOMBRE = "valor"`.
+
+| Variable | Programa | Para qué sirve |
+|---|---|---|
+| `SERVIDOR_DIR` | servidor | Dirección donde escucha (por defecto `:8080`) |
+| `AUTH_URL` | servidor | Dirección de FastAPI (obligatoria) |
+| `AUTH_CA_CERT` | servidor | Certificado en que confía para hablar con FastAPI |
+| `SERVIDOR_CERT`, `SERVIDOR_KEY` | servidor | Certificado y llave HTTPS (sin ellos usa HTTP y avisa) |
+| `DB_PATH` | servidor | Archivo SQLite (por defecto `correo.db`) |
+| `METRICAS_CSV` | servidor | Archivo de tiempos por operación (por defecto `metricas.csv`) |
+| `SERVIDOR_URL` | cliente | Dirección del servidor Go (obligatoria) |
+| `SERVIDOR_CA_CERT` | cliente | Certificado del servidor |
+| `AUTH_SECRET` | FastAPI | Secreto del token, mínimo 32 caracteres |
+
+## Usuarios de prueba (ficticios)
+
+El administrador se crea con `crear_admin.py`. Los demás los registra el administrador desde la opción 7 del cliente.
+
+| Nombre | Correo | Rol |
+|---|---|---|
+| Admin Prueba | admin@empresa.test | administrador |
+| Luis Prueba | luis@empresa.test | usuario |
+| Jeniffer Prueba | jeni@empresa.test | usuario |
+
+Las contraseñas de prueba las define cada quien al crearlos (por ejemplo `ClavePrueba123`, inventada para pruebas); ninguna contraseña real se sube al repositorio.
+
+## Estructura de carpetas
+
+```
+app-go/
+  cmd/servidor/            arranca el servidor
+  cmd/cliente/             arranca el cliente de consola
+  internal/modelo/         Usuario, Mensaje, Sesion y errores comunes
+  internal/autenticacion/  ClienteAutenticacion (habla con FastAPI) y la interfaz ValidadorSesion
+  internal/repositorio/    RepositorioBD (SQLite), RepositorioMemoria (pruebas) y la interfaz RepositorioMensajes
+  internal/servidor/       ServidorCorreo, la interfaz ServicioCorreo, las rutas HTTP y ValidarSesion
+  internal/cliente/        ClienteCorreo (peticiones, token, tiempo de espera de 10 s)
+  internal/metricas/       MedidorTiempos y RegistroTiempo (exporta CSV)
+  scripts/gencert/         genera el certificado HTTPS de pruebas
+  scripts/carga/           pruebas de rendimiento, usuarios y disponibilidad (CP-27, CP-28, CP-33)
+auth-service/              servicio de autenticación (FastAPI)
+network/                   configuración e información de red
+research/                  instrumentos, datos y análisis estadístico
+docs/                      documentos y diagramas del proyecto
+```
+
+## Cómo ejecutar las pruebas
+
+```powershell
+cd app-go
+go test ./... -v
+```
+
+Las pruebas automáticas cubren los casos CP-01 a CP-24, CP-26, CP-27, CP-29, CP-30, CP-31 y CP-34 del plan de la Fase 3. Cada prueba lleva el código en su nombre (por ejemplo `TestCP13_LeerAjenoOInexistente`). Usan un FastAPI simulado y un repositorio en memoria, así que cada componente se prueba por separado. `TestRepositorioSQLite` prueba SQLite real.
+
+Las pruebas con equipos reales se hacen con el programa de `scripts/carga` (servidor y FastAPI encendidos):
+
+```powershell
+$env:SERVIDOR_URL = "https://IP_DEL_SERVIDOR:8080"; $env:SERVIDOR_CA_CERT = "certs\cert.pem"
+$env:CARGA_ADMIN  = "admin@empresa.test";           $env:CARGA_CLAVE = "clave del administrador de prueba"
+go run ./scripts/carga -modo rendimiento      # CP-27 y CP-34: 30 repeticiones por operación
+go run ./scripts/carga -modo usuarios         # CP-33: 20 usuarios y 10 conectados a la vez
+go run ./scripts/carga -modo disponibilidad -minutos 60 -cada 10   # CP-28: una hora
+```
+
+CP-25 (cliente en otro equipo) y CP-32 (usuarios sin ayuda) se hacen a mano; sus resultados están en el PDF de la Fase 4.
 
 ## Licencia
-Este proyecto usa la licencia MIT (preliminar). Ver el archivo LICENSE.
+Este proyecto usa la licencia MIT. Ver el archivo `LICENSE`.
 
 ## Créditos y uso de IA
-Utilizamos Claude (Anthropic) como apoyo para que sea una guía sobre organización del proyecto, revisar la redacción, ordenar el documento y explicar ciertos conceptos ambiguos. Las decisiones que se tomaron fueron la selección del proyecto, actores y usuarios y otros; y revisamos todo el contenido antes de entregarlo.
+
+**Librerías:** biblioteca estándar de Go; `modernc.org/sqlite` (driver SQLite escrito en Go, licencia BSD-3). En `auth-service`: FastAPI, Uvicorn, argon2-cffi y PyJWT.
+
+**Código ajeno:** no se copió código de otros proyectos.
+
+**Uso de IA:** utilizamos Claude (Anthropic) como apoyo para que sea una guía sobre organización del proyecto, revisar la redacción, ordenar el documento y explicar ciertos conceptos ambiguos; y en la Fase 4 para preparar borradores de código en Go y de las pruebas. El equipo revisó, ejecutó y corrigió el código y las decisiones de diseño, y asume la responsabilidad del resultado.
 
 ## Autores
-- Samantha Chamorro: Coordinación y Documentación ( APOYO : Samantha Chamorro)
-- Jeniffer Condor: Infraestructura y seguridad ( APOYO: Luis Quisnancela) 
-- Luis Quisnancela: Desarrollo de la aplicación ( APOYO : Jeniffer Cóndor)
 
-## Video fase 1
-- https://youtu.be/SZ02d5b7oJc
-  
+- Samantha Chamorro: Coordinación y Documentación (APOYO: Samantha Chamorro)
+- Jeniffer Condor: Infraestructura y seguridad (APOYO: Luis Quisnancela)
+- Luis Quisnancela: Desarrollo de la aplicación (APOYO: Jeniffer Condor)
+
+### Qué hizo cada una en la Fase 4
+
+- **Samantha Chamorro:** servidor (`internal/servidor`), modelo, `ClienteAutenticacion` con HTTPS, endpoints nuevos en FastAPI, scripts de carga, pruebas y documento de la fase.
+- **Jeniffer Condor:** cliente de consola (`cmd/cliente`, `internal/cliente`) y prueba en dos equipos.
+- **Luis Quisnancela:** repositorio SQLite, medidor de tiempos, programa servidor (`cmd/servidor`) y generador de certificado.
