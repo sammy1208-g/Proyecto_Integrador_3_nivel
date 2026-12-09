@@ -45,6 +45,10 @@ func main() {
 		log.Fatal(err)
 	}
 	defer repo.Cerrar()
+	// los cierres de sesión se guardan en la misma base de datos (si el repositorio lo permite)
+	if almacen, ok := repo.(autenticacion.AlmacenRevocados); ok {
+		auth.ConAlmacen(almacen)
+	}
 
 	medidor := metricas.NuevoMedidor()
 	srv := servidor.Nuevo(repo, auth, medidor)

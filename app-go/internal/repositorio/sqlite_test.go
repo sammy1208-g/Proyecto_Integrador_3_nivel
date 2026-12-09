@@ -5,6 +5,7 @@ package repositorio_test
 import (
 	"path/filepath"
 	"testing"
+	"time"
 
 	_ "modernc.org/sqlite"
 
@@ -43,5 +44,36 @@ func TestRepositorioSQLite(t *testing.T) {
 	}
 	if n, _ := r.Contar(); n != 0 {
 		t.Fatalf("tras eliminar ambos debe borrarse, hay %d", n)
+	}
+}
+
+// El cierre de sesión se guarda en SQLite y sigue ahí si se vuelve a abrir la base (reinicio del servidor).
+func TestSesionesCerradasSobreviven(t *testing.T) {
+	ruta := filepath.Join(t.TempDir(), "sesiones.db")
+	r, err := repositorio.NuevoBD(ruta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Revocar("huella-vigente", time.Now().Add(10*time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Revocar("huella-vencida", time.Now().Add(-time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	r.Cerrar()
+
+	r2, err := repositorio.NuevoBD(ruta) // "reinicio"
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r2.Cerrar()
+	if ok, err := r2.EstaRevocado("huella-vigente"); err != nil || !ok {
+		t.Errorf("la huella vigente debía seguir cerrada tras reabrir la base: ok=%v err=%v", ok, err)
+	}
+	if ok, _ := r2.EstaRevocado("huella-vencida"); ok {
+		t.Error("una huella cuyo token ya venció no debe contar")
+	}
+	if ok, _ := r2.EstaRevocado("otra"); ok {
+		t.Error("una huella desconocida no debe estar cerrada")
 	}
 }

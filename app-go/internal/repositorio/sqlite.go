@@ -29,6 +29,10 @@ CREATE TABLE IF NOT EXISTS mensajes (
 );
 CREATE INDEX IF NOT EXISTS idx_mensajes_dest ON mensajes(destinatario);
 CREATE INDEX IF NOT EXISTS idx_mensajes_rem ON mensajes(remitente);
+CREATE TABLE IF NOT EXISTS sesiones_cerradas (
+	huella TEXT PRIMARY KEY,
+	expira INTEGER NOT NULL
+);
 `
 
 // NuevoBD abre (o crea) la base de datos SQLite en la ruta indicada.
@@ -134,3 +138,28 @@ func (r *RepositorioBD) Contar() (int, error) {
 }
 
 func (r *RepositorioBD) Cerrar() error { return r.db.Close() }
+
+// Revocar guarda la huella (SHA-256) de un token cerrado hasta que el token venza por sí solo.
+// Así el cierre de sesión se mantiene aunque se reinicie el servidor. Nunca se guarda el token.
+// Cumple la interfaz autenticacion.AlmacenRevocados sin importar ese paquete.
+func (r *RepositorioBD) Revocar(huella string, hasta time.Time) error {
+	ahora := time.Now().Unix()
+	// se borran las huellas de tokens que ya vencieron: no hace falta recordarlas
+	if _, err := r.db.Exec(`DELETE FROM sesiones_cerradas WHERE expira < ?`, ahora); err != nil {
+		return fmt.Errorf("no se pudo limpiar las sesiones cerradas: %w", err)
+	}
+	if _, err := r.db.Exec(`INSERT OR REPLACE INTO sesiones_cerradas (huella, expira) VALUES (?, ?)`, huella, hasta.Unix()); err != nil {
+		return fmt.Errorf("no se pudo guardar el cierre de sesión: %w", err)
+	}
+	return nil
+}
+
+// EstaRevocado dice si la huella corresponde a un token cerrado que todavía no vence.
+func (r *RepositorioBD) EstaRevocado(huella string) (bool, error) {
+	var n int
+	err := r.db.QueryRow(`SELECT COUNT(*) FROM sesiones_cerradas WHERE huella = ? AND expira >= ?`, huella, time.Now().Unix()).Scan(&n)
+	if err != nil {
+		return false, fmt.Errorf("no se pudo consultar las sesiones cerradas: %w", err)
+	}
+	return n > 0, nil
+}

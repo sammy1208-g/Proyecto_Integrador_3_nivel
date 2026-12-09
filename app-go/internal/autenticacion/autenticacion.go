@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
 	"os"
@@ -32,12 +33,30 @@ type ValidadorSesion interface {
 	DesactivarUsuario(ctx context.Context, token string, id int) error
 }
 
+// VidaMaximaToken es lo máximo que puede seguir siendo válido un token (FastAPI los emite por 15 minutos).
+// Se guarda el cierre de sesión un poco más que eso.
+const VidaMaximaToken = 20 * time.Minute
+
+// AlmacenRevocados guarda las huellas de los tokens de sesiones cerradas para que sobrevivan a un reinicio.
+// La implementa repositorio.RepositorioBD (SQLite).
+type AlmacenRevocados interface {
+	Revocar(huella string, hasta time.Time) error
+	EstaRevocado(huella string) (bool, error)
+}
+
 // ClienteAutenticacion habla con FastAPI.
 type ClienteAutenticacion struct {
 	base      string
 	http      *http.Client
 	mu        sync.Mutex
-	revocados map[string]bool // huellas (SHA-256) de tokens de sesiones cerradas
+	revocados map[string]bool  // huellas (SHA-256) de tokens de sesiones cerradas (copia rápida en memoria)
+	almacen   AlmacenRevocados // copia permanente; puede ser nil (solo memoria)
+}
+
+// ConAlmacen hace que los cierres de sesión se guarden de forma permanente.
+func (c *ClienteAutenticacion) ConAlmacen(a AlmacenRevocados) *ClienteAutenticacion {
+	c.almacen = a
+	return c
 }
 
 // Nuevo crea el cliente. Si rutaCA no está vacía, se confía en ese certificado (certificado autofirmado de pruebas).
@@ -154,11 +173,19 @@ func (c *ClienteAutenticacion) ValidarToken(ctx context.Context, token string) (
 	if token == "" {
 		return modelo.Usuario{}, fmt.Errorf("%w: se requiere iniciar sesión", modelo.ErrNoAutorizado)
 	}
+	h := huella(token)
 	c.mu.Lock()
-	cerrado := c.revocados[huella(token)]
+	cerrado := c.revocados[h]
 	c.mu.Unlock()
+	if !cerrado && c.almacen != nil {
+		var err error
+		if cerrado, err = c.almacen.EstaRevocado(h); err != nil {
+			// no se puede comprobar si la sesión fue cerrada: por seguridad no se acepta
+			return modelo.Usuario{}, fmt.Errorf("%w: no se pudo comprobar la sesión", modelo.ErrServicioNoDisponible)
+		}
+	}
 	if cerrado {
-		return modelo.Usuario{}, fmt.Errorf("%w: la sesión fue cerrada", modelo.ErrNoAutorizado)
+		return modelo.Usuario{}, fmt.Errorf("%w: la sesión fue cerrada. Inicie sesión de nuevo", modelo.ErrNoAutorizado)
 	}
 	var u modelo.Usuario
 	if err := c.hacer(ctx, http.MethodGet, "/auth/me", token, nil, &u); err != nil {
@@ -170,9 +197,16 @@ func (c *ClienteAutenticacion) ValidarToken(ctx context.Context, token string) (
 
 // CerrarSesion marca el token como cerrado: ya no se acepta aunque no haya vencido.
 func (c *ClienteAutenticacion) CerrarSesion(token string) {
+	h := huella(token)
 	c.mu.Lock()
-	c.revocados[huella(token)] = true
+	c.revocados[h] = true
 	c.mu.Unlock()
+	if c.almacen != nil {
+		if err := c.almacen.Revocar(h, time.Now().Add(VidaMaximaToken)); err != nil {
+			// sigue cerrada en memoria; solo se perdería si se reinicia el servidor
+			log.Println("aviso: no se pudo guardar el cierre de sesión:", err)
+		}
+	}
 }
 
 // ExisteUsuario consulta a FastAPI si el correo pertenece a un usuario activo.
