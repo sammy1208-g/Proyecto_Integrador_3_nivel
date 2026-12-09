@@ -140,7 +140,7 @@ func (s *ServidorCorreo) hLogin(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if errors.Is(err, modelo.ErrNoAutorizado) {
 			// Mensaje genérico: no revela si falló el correo o la contraseña.
-			responderError(w, err, "Correo o contraseña incorrectos.")
+			responderError(w, err, "Correo o contraseña incorrectos. Revíselos e intente de nuevo.")
 			return
 		}
 		responderError(w, err, "")
