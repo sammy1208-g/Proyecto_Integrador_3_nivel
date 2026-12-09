@@ -3,6 +3,7 @@ package servidor
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"regexp"
 	"strings"
@@ -149,21 +150,26 @@ func (s *ServidorCorreo) RegistrarUsuario(ctx context.Context, se modelo.Sesion,
 		return modelo.ErrProhibido
 	}
 	if strings.TrimSpace(nombre) == "" {
-		return invalido("el nombre no puede estar vacío")
+		return invalido("el nombre no puede estar vacío. Escriba el nombre del usuario")
 	}
 	if !reCorreo.MatchString(strings.TrimSpace(correo)) {
-		return invalido("el correo no es válido")
+		return invalido("el correo no es válido. Escríbalo con la forma nombre@empresa.test")
 	}
 	if len(clave) < 8 {
-		return invalido("la contraseña inicial debe tener al menos 8 caracteres")
+		return invalido("la contraseña inicial debe tener al menos 8 caracteres. Escriba una más larga")
 	}
 	if rol == "" {
 		rol = modelo.RolUsuario
 	}
 	if rol != modelo.RolUsuario && rol != modelo.RolAdministrador {
-		return invalido("el rol debe ser usuario o administrador")
+		return invalido("el rol debe ser usuario o administrador. Elija uno de la lista")
 	}
-	return s.auth.RegistrarUsuario(ctx, se.Token, strings.TrimSpace(nombre), strings.TrimSpace(correo), clave, rol)
+	err := s.auth.RegistrarUsuario(ctx, se.Token, strings.TrimSpace(nombre), strings.TrimSpace(correo), clave, rol)
+	if errors.Is(err, modelo.ErrConflicto) {
+		// el mensaje de FastAPI dice la causa; aquí se agrega el paso siguiente
+		return fmt.Errorf("%w: ese correo ya está registrado. Escriba otro correo", modelo.ErrConflicto)
+	}
+	return err
 }
 
 func (s *ServidorCorreo) DesactivarUsuario(ctx context.Context, se modelo.Sesion, id int) error {
