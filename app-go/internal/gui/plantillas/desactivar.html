@@ -1,0 +1,8 @@
+{{define "desactivar"}}{{template "inicio" .}}
+<form method="post" action="/usuarios/desactivar">
+  <label for="id">Número (ID) del usuario</label>
+  <input type="number" id="id" name="id" min="1" autofocus>
+  <label for="confirmar"><input type="checkbox" id="confirmar" name="confirmar" value="si"> Confirmo que quiero desactivar a este usuario</label>
+  <div class="acciones"><button type="submit" class="peligro">Desactivar</button><a class="boton secundario" href="/bandeja">Cancelar</a></div>
+</form>
+{{template "fin"}}{{end}}

@@ -1,0 +1,13 @@
+{{define "nuevo"}}{{template "inicio" .}}
+<form method="post" action="/nuevo">
+  <label for="para">Para (correo)</label>
+  <input type="email" id="para" name="para" value="{{.Para}}" autofocus>
+  <label for="asunto">Asunto</label>
+  <input type="text" id="asunto" name="asunto" value="{{.Asunto}}" maxlength="100" aria-describedby="ayuda-asunto">
+  <p class="ayuda" id="ayuda-asunto">Máximo 100 caracteres.</p>
+  <label for="contenido">Mensaje</label>
+  <textarea id="contenido" name="contenido" rows="8" maxlength="2000" aria-describedby="ayuda-contenido">{{.Contenido}}</textarea>
+  <p class="ayuda" id="ayuda-contenido">Máximo 2000 caracteres.</p>
+  <div class="acciones"><button type="submit">Enviar</button><a class="boton secundario" href="/bandeja">Cancelar</a></div>
+</form>
+{{template "fin"}}{{end}}

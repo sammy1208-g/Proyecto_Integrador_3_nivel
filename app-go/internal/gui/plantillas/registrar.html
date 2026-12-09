@@ -1,0 +1,17 @@
+{{define "registrar"}}{{template "inicio" .}}
+<form method="post" action="/usuarios/nuevo">
+  <label for="nombre">Nombre</label>
+  <input type="text" id="nombre" name="nombre" value="{{.Nombre}}" autofocus>
+  <label for="correo">Correo</label>
+  <input type="email" id="correo" name="correo" value="{{.Correo}}">
+  <label for="clave">Contraseña inicial</label>
+  <input type="password" id="clave" name="clave" autocomplete="new-password" aria-describedby="ayuda-clave">
+  <p class="ayuda" id="ayuda-clave">Mínimo 8 caracteres.</p>
+  <label for="rol">Rol</label>
+  <select id="rol" name="rol">
+    <option value="usuario" {{if ne .Rol "administrador"}}selected{{end}}>Usuario</option>
+    <option value="administrador" {{if eq .Rol "administrador"}}selected{{end}}>Administrador</option>
+  </select>
+  <div class="acciones"><button type="submit">Registrar</button><a class="boton secundario" href="/bandeja">Cancelar</a></div>
+</form>
+{{template "fin"}}{{end}}

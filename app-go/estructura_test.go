@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// CP-31 / RNF-04: 6 paquetes en internal/ y 2 programas en cmd/.
+// CP-31 / RNF-04: 7 paquetes en internal/ (se agregó gui) y 3 programas en cmd/ (se agregó gui).
 func TestCP31_EstructuraModular(t *testing.T) {
 	contar := func(ruta string) []string {
 		entradas, err := os.ReadDir(ruta)
@@ -20,10 +20,10 @@ func TestCP31_EstructuraModular(t *testing.T) {
 		}
 		return nombres
 	}
-	if p := contar("internal"); len(p) != 6 {
-		t.Errorf("internal/ debe tener 6 paquetes y tiene %d: %v", len(p), p)
+	if p := contar("internal"); len(p) != 7 {
+		t.Errorf("internal/ debe tener 7 paquetes y tiene %d: %v", len(p), p)
 	}
-	if p := contar("cmd"); len(p) != 2 {
-		t.Errorf("cmd/ debe tener 2 programas y tiene %d: %v", len(p), p)
+	if p := contar("cmd"); len(p) != 3 {
+		t.Errorf("cmd/ debe tener 3 programas y tiene %d: %v", len(p), p)
 	}
 }

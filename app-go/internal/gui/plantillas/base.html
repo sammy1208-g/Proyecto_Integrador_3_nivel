@@ -1,0 +1,67 @@
+{{define "inicio"}}<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Titulo}} - Correos Internos</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 18px; line-height: 1.5; color: #1a1a1a; background: #ffffff; margin: 0; }
+  header, main { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+  header { border-bottom: 3px solid #0b4f9c; }
+  h1 { font-size: 1.6rem; margin: 0.2rem 0; }
+  nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 0.5rem 0; }
+  a, button { font-size: 1rem; }
+  a.boton, button { display: inline-block; background: #0b4f9c; color: #ffffff; border: 2px solid #0b4f9c; border-radius: 4px; padding: 0.5rem 1rem; text-decoration: none; cursor: pointer; }
+  a.secundario, button.secundario { background: #ffffff; color: #0b4f9c; }
+  button.peligro { background: #8a1c1c; border-color: #8a1c1c; }
+  a:focus, button:focus, input:focus, textarea:focus, select:focus { outline: 4px solid #ffbf00; outline-offset: 2px; }
+  label { display: block; font-weight: bold; margin-top: 1rem; }
+  input[type=text], input[type=email], input[type=password], input[type=number], textarea, select { width: 100%; max-width: 40rem; box-sizing: border-box; font-size: 1rem; padding: 0.5rem; border: 2px solid #4a4a4a; border-radius: 4px; }
+  .ayuda { color: #3d3d3d; font-size: 0.9rem; margin: 0.2rem 0 0; }
+  .mensaje { padding: 0.75rem 1rem; border: 2px solid; border-radius: 4px; margin: 1rem 0; font-weight: bold; }
+  .exito { background: #e6f4ea; border-color: #1e6b34; color: #124320; }
+  .error { background: #fdecea; border-color: #8a1c1c; color: #5c1010; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #767676; }
+  th { background: #eef3fa; }
+  .acciones { margin-top: 1.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .saltar { position: absolute; left: -999px; }
+  .saltar:focus { left: 0.5rem; top: 0.5rem; background: #ffffff; padding: 0.5rem; z-index: 10; }
+  pre.contenido { white-space: pre-wrap; font-family: inherit; background: #f5f5f5; padding: 1rem; border: 1px solid #767676; border-radius: 4px; }
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header>
+  <h1>Sistema de Gestión de Correos Internos</h1>
+  {{if .Usuario}}
+  <p>Sesión iniciada como <strong>{{.Usuario.Nombre}}</strong> ({{.Usuario.Correo}})</p>
+  <nav aria-label="Menú principal">
+    <ul>
+      <li><a class="boton secundario" href="/bandeja">Bandeja de entrada</a></li>
+      <li><a class="boton secundario" href="/nuevo">Nuevo mensaje</a></li>
+      <li><a class="boton secundario" href="/enviados">Enviados</a></li>
+      {{if .Admin}}
+      <li><a class="boton secundario" href="/usuarios/nuevo">Registrar usuario</a></li>
+      <li><a class="boton secundario" href="/usuarios/desactivar">Desactivar usuario</a></li>
+      {{end}}
+      <li><form method="post" action="/salir"><button type="submit" class="secundario">Cerrar sesión</button></form></li>
+    </ul>
+  </nav>
+  {{end}}
+</header>
+<main id="contenido">
+<h2>{{.Titulo}}</h2>
+{{template "avisos" .}}
+{{end}}
+
+{{define "avisos"}}
+{{if .Exito}}<div class="mensaje exito" role="status">{{.Exito}}</div>{{end}}
+{{if .Error}}<div class="mensaje error" role="alert">Error: {{.Error}}</div>{{end}}
+{{end}}
+
+{{define "fin"}}
+</main>
+</body>
+</html>
+{{end}}

@@ -1,0 +1,24 @@
+{{define "bandeja"}}{{template "inicio" .}}
+{{if not .Error}}
+{{if .Lista}}
+<table>
+  <caption>{{len .Lista}} mensaje(s)</caption>
+  <thead><tr><th scope="col">ID</th><th scope="col">Estado</th><th scope="col">Fecha</th><th scope="col">{{if .Enviados}}Para{{else}}De{{end}}</th><th scope="col">Asunto</th><th scope="col">Acciones</th></tr></thead>
+  <tbody>
+  {{range .Lista}}
+  <tr>
+    <td>{{.ID}}</td>
+    <td>{{if .Leido}}Leído{{else}}Nuevo{{end}}</td>
+    <td>{{.Fecha.Local.Format "02/01/2006 15:04"}}</td>
+    <td>{{if $.Enviados}}{{.Destinatario}}{{else}}{{.Remitente}}{{end}}</td>
+    <td>{{.Asunto}}</td>
+    <td><a href="/mensaje/{{.ID}}">Leer</a> · <a href="/mensaje/{{.ID}}/eliminar">Eliminar</a></td>
+  </tr>
+  {{end}}
+  </tbody>
+</table>
+{{else}}
+<p>No hay mensajes.</p>
+{{end}}
+{{end}}
+{{template "fin"}}{{end}}

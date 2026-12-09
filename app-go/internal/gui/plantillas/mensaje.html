@@ -1,0 +1,12 @@
+{{define "mensaje"}}{{template "inicio" .}}
+{{with .Mensaje}}
+<dl>
+  <dt><strong>De</strong></dt><dd>{{.Remitente}}</dd>
+  <dt><strong>Para</strong></dt><dd>{{.Destinatario}}</dd>
+  <dt><strong>Fecha</strong></dt><dd>{{.Fecha.Local.Format "02/01/2006 15:04"}}</dd>
+  <dt><strong>Asunto</strong></dt><dd>{{.Asunto}}</dd>
+</dl>
+<pre class="contenido">{{.Contenido}}</pre>
+{{end}}
+<div class="acciones"><a class="boton peligro" href="/mensaje/{{.ID}}/eliminar">Eliminar</a><a class="boton secundario" href="/bandeja">Volver</a></div>
+{{template "fin"}}{{end}}

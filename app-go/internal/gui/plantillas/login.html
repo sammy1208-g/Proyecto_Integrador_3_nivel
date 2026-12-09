@@ -1,0 +1,9 @@
+{{define "login"}}{{template "inicio" .}}
+<form method="post" action="/login">
+  <label for="correo">Correo</label>
+  <input type="email" id="correo" name="correo" value="{{.Correo}}" autocomplete="username" autofocus>
+  <label for="clave">Contraseña</label>
+  <input type="password" id="clave" name="clave" autocomplete="current-password">
+  <div class="acciones"><button type="submit">Iniciar sesión</button></div>
+</form>
+{{template "fin"}}{{end}}
