@@ -92,8 +92,7 @@ func pantallaInicio(c *cliente.ClienteCorreo) bool {
 	if correo == "0" {
 		return false
 	}
-	// Aviso: sin librerías externas la contraseña se ve mientras se escribe.
-	clave := leer("Contraseña: ")
+	clave := leerClave("Contraseña: ")
 	if err := c.IniciarSesion(correo, clave); err != nil {
 		fmt.Println("Error:", err)
 		return true
@@ -161,7 +160,8 @@ func pantallaMenu(c *cliente.ClienteCorreo) {
 			return
 		}
 		n, e := leer("Nombre: "), leer("Correo: ")
-		p, r := leer("Contraseña inicial (mínimo 8 caracteres): "), leer("Rol (usuario/administrador, Enter = usuario): ")
+		p := leerClave("Contraseña inicial (mínimo 8 caracteres): ")
+		r := leer("Rol (usuario/administrador, Enter = usuario): ")
 		if err := c.RegistrarUsuario(n, e, p, r); err != nil {
 			fmt.Println("Error:", err)
 		} else {
