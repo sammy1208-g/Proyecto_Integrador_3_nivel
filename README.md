@@ -86,7 +86,14 @@ cd app-go
 go run ./scripts/gencert -ips 127.0.0.1,IP_DEL_SERVIDOR -out certs
 ```
 
-Copiamos `certs\cert.pem` (solo el certificado, nunca `key.pem`) al equipo del cliente, dentro de su carpeta `app-go\certs`.
+Copiamos `certs\cert.pem` (solo el certificado, nunca `key.pem`) al equipo del cliente, dentro de su carpeta `app-go\certs`. Esa carpeta no viene en el repositorio (está en `.gitignore`), así que en el equipo del cliente primero se crea:
+
+```powershell
+cd app-go
+New-Item -ItemType Directory -Force certs
+```
+
+El certificado se generó con las direcciones IP del servidor (`-ips`); si el servidor cambia de IP, hay que generarlo otra vez.
 
 ### 2. Servicio FastAPI
 
@@ -139,9 +146,19 @@ go run ./cmd/gui
 
 El programa muestra `Interfaz lista. Abra en el navegador: http://127.0.0.1:9090`. Se abre esa dirección en el navegador del mismo equipo.
 
+**Interfaz en un equipo y servidores en otro.** En el equipo de la interfaz (con su `certs\cert.pem` copiado, como en el paso 1) se pone `SERVIDOR_URL` con la IP del equipo del servidor y la interfaz se deja escuchar en toda la red:
+
+```powershell
+$env:GUI_DIRECCION = "0.0.0.0:9090"
+go run ./cmd/gui
+```
+
+El navegador se abre en `http://IP_DEL_EQUIPO_DE_LA_INTERFAZ:9090` (con `ipconfig` se ve la IP). La primera vez, Windows pregunta si permite el acceso a la red: se acepta para redes privadas. En el equipo del servidor, el puerto 8080 también debe estar permitido en el firewall.
+
 - Pantallas: inicio de sesión, bandeja de entrada, enviados, nuevo mensaje, leer mensaje, eliminar (con confirmación) y cerrar sesión. El administrador también ve registrar usuario y desactivar usuario.
 - Si falta `SERVIDOR_URL` o `GUI_DIRECCION`, el programa lo dice y no arranca.
-- La interfaz se abre solo en el equipo donde corre (`127.0.0.1`). Se usa HTTP entre el navegador y la interfaz porque están en el mismo equipo; el tramo hacia el servidor Go sigue siendo HTTPS.
+- Con `GUI_DIRECCION=127.0.0.1:9090` la interfaz solo se abre desde el mismo equipo. Entre el navegador y la interfaz se usa HTTP (por eso el navegador dice "No es seguro"); el tramo hacia el servidor Go sigue siendo HTTPS.
+- En las pantallas con contraseña hay una casilla "Mostrar contraseña" para revisar lo escrito; la contraseña está oculta mientras no se marque.
 - Se puede usar solo con el teclado (Tab y Enter). Cada campo tiene su etiqueta.
 
 ## Variables de entorno
