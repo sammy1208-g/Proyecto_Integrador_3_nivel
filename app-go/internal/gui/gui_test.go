@@ -336,3 +336,25 @@ func TestCadaCampoTieneEtiqueta(t *testing.T) {
 		}
 	}
 }
+
+// Hallazgo de la evaluación con usuarios: la contraseña se podía revisar solo borrándola.
+// Ahora hay una casilla para verla, pero el campo sigue oculto por defecto.
+func TestMostrarContrasenaYAyudasDeEscritura(t *testing.T) {
+	e := nuevoEntorno(t, "")
+	_, c := e.get(t, "/login")
+	debeContener(t, c, `type="password"`, `id="ver-clave"`, "Mostrar contraseña", "Ejemplo: nombre@empresa.test", "Respete las mayúsculas y las minúsculas.", "/estaticos/mostrar_clave.js")
+	if strings.Contains(c, `id="clave" name="clave" type="text"`) || strings.Contains(c, `type="text" id="clave"`) {
+		t.Error("la contraseña no debe verse por defecto")
+	}
+	estado, js := e.get(t, "/estaticos/mostrar_clave.js")
+	if estado != http.StatusOK {
+		t.Fatalf("el script debía responder 200 y respondió %d", estado)
+	}
+	debeContener(t, js, "ver-clave", "password")
+
+	e.entrar(t, "admin@empresa.test")
+	_, c = e.get(t, "/usuarios/nuevo")
+	debeContener(t, c, "Mostrar contraseña", "Ejemplo: nombre@empresa.test", "/estaticos/mostrar_clave.js")
+	_, c = e.get(t, "/nuevo")
+	debeContener(t, c, "Ejemplo: nombre@empresa.test")
+}

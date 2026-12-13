@@ -21,6 +21,9 @@ import (
 //go:embed plantillas/*.html
 var archivos embed.FS
 
+//go:embed estaticos/mostrar_clave.js
+var scriptMostrarClave []byte
+
 const nombreCookie = "sesion_gui"
 
 // FabricaCliente crea un cliente nuevo para cada persona que abre la interfaz.
@@ -47,6 +50,10 @@ func Nueva(nuevo FabricaCliente) (*Aplicacion, error) {
 func (a *Aplicacion) Manejador() http.Handler {
 	m := http.NewServeMux()
 	m.HandleFunc("GET /{$}", a.inicio)
+	m.HandleFunc("GET /estaticos/mostrar_clave.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		_, _ = w.Write(scriptMostrarClave)
+	})
 	m.HandleFunc("GET /login", a.verLogin)
 	m.HandleFunc("POST /login", a.iniciarSesion)
 	m.HandleFunc("POST /salir", a.protegida(a.cerrarSesion))

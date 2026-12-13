@@ -1,7 +1,8 @@
 {{define "nuevo"}}{{template "inicio" .}}
 <form method="post" action="/nuevo">
   <label for="para">Para (correo)</label>
-  <input type="email" id="para" name="para" value="{{.Para}}" autofocus>
+  <input type="email" id="para" name="para" value="{{.Para}}" aria-describedby="ayuda-para" autofocus>
+  <p class="ayuda" id="ayuda-para">Ejemplo: nombre@empresa.test</p>
   <label for="asunto">Asunto</label>
   <input type="text" id="asunto" name="asunto" value="{{.Asunto}}" maxlength="100" aria-describedby="ayuda-asunto">
   <p class="ayuda" id="ayuda-asunto">Máximo 100 caracteres.</p>

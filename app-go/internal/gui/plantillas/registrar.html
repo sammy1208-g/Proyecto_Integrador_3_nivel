@@ -3,10 +3,12 @@
   <label for="nombre">Nombre</label>
   <input type="text" id="nombre" name="nombre" value="{{.Nombre}}" autofocus>
   <label for="correo">Correo</label>
-  <input type="email" id="correo" name="correo" value="{{.Correo}}">
+  <input type="email" id="correo" name="correo" value="{{.Correo}}" aria-describedby="ayuda-correo">
+  <p class="ayuda" id="ayuda-correo">Ejemplo: nombre@empresa.test</p>
   <label for="clave">Contraseña inicial</label>
   <input type="password" id="clave" name="clave" autocomplete="new-password" aria-describedby="ayuda-clave">
-  <p class="ayuda" id="ayuda-clave">Mínimo 8 caracteres.</p>
+  <p class="ayuda" id="ayuda-clave">Mínimo 8 caracteres. Respete las mayúsculas y las minúsculas.</p>
+  <label for="ver-clave" class="casilla"><input type="checkbox" id="ver-clave"> Mostrar contraseña</label>
   <label for="rol">Rol</label>
   <select id="rol" name="rol">
     <option value="usuario" {{if ne .Rol "administrador"}}selected{{end}}>Usuario</option>
@@ -14,4 +16,5 @@
   </select>
   <div class="acciones"><button type="submit">Registrar</button><a class="boton secundario" href="/bandeja">Cancelar</a></div>
 </form>
+<script src="/estaticos/mostrar_clave.js"></script>
 {{template "fin"}}{{end}}
